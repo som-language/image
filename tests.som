@@ -1,4 +1,4 @@
-// `som test libs/image` runs these: the block compression (`blocks.som`) against a decoder that reads the blocks as the GPU does.
+// `som test packages/image` runs these: the block compression (`blocks.som`) against a decoder that reads the blocks as the GPU does.
 
 fn test_pixels(width: i32, height: i32, pixel: fn(i32, i32) -> (i32, i32, i32, i32)) -> List<u8> {
     let mut bytes: List<u8> = List::empty()

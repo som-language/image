@@ -1,8 +1,8 @@
 # stb_image and stb_image_write as a static library, `build/libstb.a`, for `use extern "stb"`: what
-# `libs/image` reads and writes pictures with. som finds this folder, `libs/stb` beside
+# `packages/image` reads and writes pictures with. som finds this folder, `libs/stb` beside
 # `image.som`, and the header and library in it.
 #
-#   make -C libs/image/libs/stb
+#   make -C packages/image/libs/stb
 
 CC ?= cc
 OPT ?= -O2
@@ -25,8 +25,8 @@ clean:
 # For a program built with `som build --target web` (`zig cc`, which som uses for the web too):
 # som looks in `-L` directories for a cross build, and for headers beside them in `include/`.
 #
-#   make -C libs/image/libs/stb web
-#   som build --target web -L libs/image/libs/stb/build/web/lib prog
+#   make -C packages/image/libs/stb web
+#   som build --target web -L packages/image/libs/stb/build/web/lib prog
 WEB_CC ?= zig cc -target wasm32-wasi
 WEB_AR ?= zig ar
 
