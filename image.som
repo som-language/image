@@ -3,7 +3,7 @@
 //! writing (C libraries of one header each, fetched and compiled by its `@package.som`, a
 //! `Dependency::Extern`, where `use stb` finds them). Whatever the file
 //! has, an `Image` is 8-bit red, green, blue and alpha, as `gpu.load_texture` takes them. Nothing
-//! here needs a GPU: `packages/wgpu` saves a window's frame and an image's pixels with it,
+//! here needs a GPU: `wgpu` saves a window's frame and an image's pixels with it,
 //! `gpu.screenshot("frame.png")`, and loads textures through it.
 //!
 //! ```
