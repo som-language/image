@@ -1,0 +1,45 @@
+version 0.1.0
+source .build/imports/stb.som 684fc0b02c3844c7
+source blocks.som 13d92d34f0a88042
+source image.som 726a703a12407455
+source tests.som da41f39c4ef7b8f6
+const BC1: u32 = 0
+const BC3: u32 = 1
+const BC5: u32 = 2
+const BC4: u32 = 3
+struct Blocks { format: u32, width: i32, height: i32, levels: List<List<u8>> }
+fn block_bytes(format: u32) -> usize
+fn block_levels(width: i32, height: i32) -> i32
+fn encode(pixels: &[u8], width: i32, height: i32, format: u32) -> Blocks
+fn key_of(pixels: &[u8], width: i32, height: i32, format: u32) -> u64
+fn encode_cached(pixels: &[u8], width: i32, height: i32, format: u32, folder: string) -> Blocks
+trait Rgba8 {
+    pub fn rgba8(&self) -> u32
+}
+any Rgba8
+impl Rgba8 for Color<Translucent>
+impl Rgba8 for Color
+impl Rgba8 for Color<Linear>
+impl Rgba8 for Vector<4, f32>
+impl Rgba8 for Vector<3, f32>
+struct Image { width: i32, height: i32, channels: i32, .. }
+impl Parallel for Image
+impl Drop for Image
+struct Info { width: i32, height: i32, channels: i32 }
+impl Image {
+    fn bytes(&self) -> &[u8]
+    fn flip_green(&mut self)
+    fn get(&self, x: i32, y: i32) -> Color<Alpha::Translucent, ColorSpace::Screen>?
+    fn pixels(&self) -> List<Color<Alpha::Translucent, ColorSpace::Screen>>
+    fn save_png(&self, path: string) -> !string
+}
+impl Image {
+    fn decode(bytes: &[u8]) -> Image!string
+    fn load(path: string) -> Image!string
+    fn info(bytes: &[u8]) -> Info?
+    fn of<T: Rgba8>(width: i32, height: i32, items: &[T]) -> Image
+    fn copy(&self) -> Image
+    fn from_rgba8(width: i32, height: i32, pixels: &[u32]) -> Image
+}
+mod extern::stb
+struct StbiIoCallbacks
