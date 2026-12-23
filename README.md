@@ -5,7 +5,7 @@ Pictures: read from PNG, JPEG, BMP, TGA and more, made from colours, compressed 
 A package for [som](https://github.com/Somfic/som). Name it in your `@package.som`:
 
 ```som
-Package { name: "game", uses: [git("github.com/som-language/image", "main")] }
+Package { name: "game", uses: [package("image", "0.1")] }
 ```
 
 Then `use image`. The doc at the top of `image.som` has an example.
