@@ -899,11 +899,9 @@ fn says_why_it_can_not() {
 }
 
 /// Whether `bytes` can't be read as a picture.
-fn fails(bytes: &[u8]) -> bool {
-    match Image::decode(bytes) {
-        _picture => false
-        fail _e => true
-    }
+fn fails(bytes: &[u8]) -> bool = match Image::decode(bytes) {
+    _picture => false
+    fail _e => true
 }
 
 @test
@@ -943,9 +941,7 @@ fn is_saved_as_a_png_and_read_again() {
 fn roundtrip_path(dir: &string) -> string = "{dir}/som_image_roundtrip_{c::getpid()}.png"
 
 /// Whether saving `picture` to `path` fails.
-fn save_fails(picture: &Image, path: string) -> bool {
-    match picture.save_png(path) {
-        _saved => false
-        fail _e => true
-    }
+fn save_fails(picture: &Image, path: string) -> bool = match picture.save_png(path) {
+    _saved => false
+    fail _e => true
 }

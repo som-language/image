@@ -77,7 +77,7 @@ fn halved(px: &[u8], w: i32, h: i32) -> List<u8> {
                 let b = (px.get(((y0 * w + x1) * 4 + c) as usize) else 0) as i32
                 let d = (px.get(((y1 * w + x0) * 4 + c) as usize) else 0) as i32
                 let e = (px.get(((y1 * w + x1) * 4 + c) as usize) else 0) as i32
-                out.push(((a + b + d + e + 2) / 4))
+                out.push((a + b + d + e + 2) / 4)
             }
         }
     }
@@ -118,7 +118,7 @@ fn encode_level(px: &[u8], w: i32, h: i32, format: u32) -> List<u8> {
 }
 
 /// Channel `channel` of the pixel `i` of a block.
-fn texel(block: &[u8], i: usize, channel: usize) -> i32 = (block.get(i * 4 + channel) else 0)
+fn texel(block: &[u8], i: usize, channel: usize) -> i32 = block.get(i * 4 + channel) else 0
 
 /// One channel of a block of 16 pixels: its largest and smallest as endpoints, and 3 bits a pixel for which of the 8 values from one to the other
 /// is nearest. 8 bytes.
@@ -154,7 +154,7 @@ fn bc4_block(block: &[u8], channel: usize, out: &mut List<u8>) {
             bits = bits | best << 3 * i as u64
         }
     }
-    for k in 0..6 { out.push((bits >> 8 * k as u64 & 255)) }
+    for k in 0..6 { out.push(bits >> 8 * k as u64 & 255) }
 }
 
 /// A colour of 8 bits a channel as 5, 6 and 5, in a 16 bit word.
@@ -279,11 +279,11 @@ fn bc1_block(block: &[u8], out: &mut List<u8>) {
             indices = indices | best << 2 * i as u32
         }
     }
-    out.push((c0 & 255))
+    out.push(c0 & 255)
     out.push((c0 >> 8) as u8)
-    out.push((c1 & 255))
+    out.push(c1 & 255)
     out.push((c1 >> 8) as u8)
-    for k in 0..4 { out.push((indices >> 8 * k as u32 & 255)) }
+    for k in 0..4 { out.push(indices >> 8 * k as u32 & 255) }
 }
 
 /// A hash of `pixels`, `width` by `height`, and the `format` they're to be encoded as: what names the file their blocks are kept in.
@@ -323,7 +323,7 @@ fn keep(path: string, blocks: &Blocks) -> bool {
 }
 
 fn push_u32(out: &mut List<u8>, v: u32) {
-    for k in 0..4 { out.push((v >> 8 * k as u32 & 255)) }
+    for k in 0..4 { out.push(v >> 8 * k as u32 & 255) }
 }
 
 /// The blocks kept in the file `path`, if it's there and is one.
