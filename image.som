@@ -45,7 +45,7 @@ impl Rgba8 for Color<Translucent> {
 }
 
 /// A colour with no alpha is opaque.
-impl Rgba8 for Color {
+impl Rgba8 for Color<Opaque> {
     fn rgba8(&self) -> u32 = pack(.r, .g, .b, 1.0)
 }
 
@@ -151,11 +151,11 @@ impl Image {
 impl Image {
     /// The picture in `bytes`, which are a whole file, of colours. Fails, saying why, for bytes that
     /// aren't one of the kinds of picture, or are damaged.
-    pub fn decode(bytes: &[u8]) -> Image! = decode_bytes(bytes)
+    pub fn decode(bytes: &[u8]) -> Self! = decode_bytes(bytes)
 
     /// The picture in the file at `path`, of colours. Fails if the file isn't there, or isn't a
     /// picture.
-    pub fn load(path: string) -> Image! = load_file(path)
+    pub fn load(path: string) -> Self! = load_file(path)
 
     /// How big the picture in `bytes` is and how many channels it has, read from its header alone:
     /// none if it isn't a picture stb_image knows.
@@ -171,7 +171,7 @@ impl Image {
 
     /// `width` by `height` pixels made of `items`, a row after the row above it, the top row first:
     /// as many as there are, and any short of `width` × `height` clear.
-    pub fn of<T: Rgba8>(width: i32, height: i32, items: &[T]) -> Image {
+    pub fn of<T is Rgba8>(width: i32, height: i32, items: &[T]) -> Self {
         let count = if width > 0 && height > 0 { (width * height) as usize } else { 0 }
         let data = c::calloc(count.max(1), 4)
         let pixels = (data as *u32).many(count.max(1))
@@ -179,25 +179,25 @@ impl Image {
             let item = &items[i]
             pixels.put(i, item.rgba8())
         }
-        Image { width, height, channels: 4, data }
+        Self { width, height, channels: 4, data }
     }
 
     /// The same picture, its pixels copied.
-    pub fn copy(&self) -> Image {
+    pub fn copy(&self) -> Self {
         let count = if .width > 0 && .height > 0 { (.width * .height) as usize } else { 0 }
         let data = c::calloc(count.max(1), 4)
         if count > 0 { c::memcpy(data, .data, count * 4) }
-        Image { width: .width, height: .height, channels: .channels, data }
+        Self { width: .width, height: .height, channels: .channels, data }
     }
 
     /// `width` by `height` pixels of `pixels`, bytes red first as a texture has them: a copy.
-    pub fn from_rgba8(width: i32, height: i32, pixels: &[u32]) -> Image {
+    pub fn from_rgba8(width: i32, height: i32, pixels: &[u32]) -> Self {
         let count = if width > 0 && height > 0 { (width * height) as usize } else { 0 }
         let data = c::calloc(count.max(1), 4)
         if pixels.len > 0 {
             c::memcpy(data, pixels as *, count.min(pixels.len) * 4)
         }
-        Image { width, height, channels: 4, data }
+        Self { width, height, channels: 4, data }
     }
 }
 
