@@ -100,11 +100,18 @@ pub struct Info {
 impl Image {
     /// The pixels as bytes, four each, red first, `width * height * 4` of them: as a texture has
     /// them, without a copy.
-    pub fn bytes(&self) -> &[u8] = (.data as *u8).view((.width * .height * 4) as usize)
+    pub fn bytes(&self) -> &[u8] {
+        let slots = .slots()
+        slots.view(slots.capacity)
+    }
+
+    /// The memory of its pixels, a byte for each channel.
+    fn slots(&self) -> *[u8] = (.data as *u8).many((.width * .height * 4) as usize)
 
     /// Its green turned over, each pixel's 255 less what it was: a normal map made for DirectX, its y down, as glTF has one, up.
     pub fn flip_green(&mut self) {
-        let pixels = (.data as *u8).view_mut((.width * .height * 4) as usize)
+        let slots = .slots()
+        let pixels = slots.view_mut(slots.capacity)
         for i in 0..(.width * .height) as usize {
             let at = i * 4 + 1
             if at < pixels.len { pixels[at] = 255 - pixels[at] }
@@ -115,14 +122,14 @@ impl Image {
     /// picture.
     pub fn get(&self, x: i32, y: i32) -> Color<Translucent>? {
         return none if x < 0 || y < 0 || x >= .width || y >= .height
-        color_at(.data as *u8, (y * .width + x) as usize)
+        color_at(.slots(), (y * .width + x) as usize)
     }
 
     /// Every pixel, a row after the row above it, as colours: four numbers each, so four times the
     /// memory of `bytes`. For a picture to work on in colours, where `bytes` is for sending it on.
     pub fn pixels(&self) -> List<Color<Translucent>> {
         let count = (.width * .height) as usize
-        let from = .data as *u8
+        let from = .slots()
         let mut colours: List<Color<Translucent>> = List::with_capacity(count)
         for i in 0..count {
             colours.push(color_at(from, i))
@@ -131,7 +138,7 @@ impl Image {
     }
 
     /// Writes the picture as a PNG file at `path`.
-    pub fn save_png(&self, path: string) -> !{
+    pub fn save_png(&self, path: string) -> ! {
         if .width <= 0 || .height <= 0 {
             fail "there's no picture to save"
         }
@@ -167,7 +174,7 @@ impl Image {
     pub fn of<T: Rgba8>(width: i32, height: i32, items: &[T]) -> Image {
         let count = if width > 0 && height > 0 { (width * height) as usize } else { 0 }
         let data = c::calloc(count.max(1), 4)
-        let pixels = data as *u32
+        let pixels = (data as *u32).many(count.max(1))
         for i in 0..count.min(items.len) {
             let item = &items[i]
             pixels.put(i, item.rgba8())
@@ -194,7 +201,7 @@ impl Image {
     }
 }
 
-fn decode_bytes(bytes: &[u8]) -> Image!{
+fn decode_bytes(bytes: &[u8]) -> Image! {
     let first = bytes.get_ref(0) else fail "no bytes to read a picture from"
     if bytes.len > 2147483647 {
         fail "a picture file of over 2 GB"
@@ -209,7 +216,7 @@ fn decode_bytes(bytes: &[u8]) -> Image!{
     Image { width, height, channels, data }
 }
 
-fn load_file(path: string) -> Image!{
+fn load_file(path: string) -> Image! {
     let mut width: i32 = 0
     let mut height: i32 = 0
     let mut channels: i32 = 0
@@ -221,8 +228,9 @@ fn load_file(path: string) -> Image!{
 }
 
 /// Pixel `index` of the bytes at `from`, each channel a byte over 255.
-fn color_at(from: *u8, index: usize) -> Color<Translucent> {
+fn color_at(from: *[u8], index: usize) -> Color<Translucent> {
     let at = index * 4
+    if at + 3 >= from.capacity @impossible
     vec4(
         from.take(at) as f32 / 255.0
         from.take(at + 1) as f32 / 255.0
