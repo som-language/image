@@ -85,8 +85,8 @@ pub struct Image {
 
 impl Drop for Image {
     fn drop(&mut self) {
-        if .data != null() {
-            stbi_image_free(.data)
+        if .data != mem::null() {
+            stb::stbi_image_free(.data)
         }
     }
 }
@@ -142,7 +142,7 @@ impl Image {
         if .width <= 0 || .height <= 0 {
             fail "there's no picture to save"
         }
-        if stbi_write_png(path.c_str, .width, .height, 4, .data, .width * 4) == 0 {
+        if stb::stbi_write_png(path.c_str, .width, .height, 4, .data, .width * 4) == 0 {
             fail "couldn't write the file"
         }
     }
@@ -165,7 +165,7 @@ impl Image {
         let mut width: i32 = 0
         let mut height: i32 = 0
         let mut channels: i32 = 0
-        return none if stbi_info_from_memory(first, bytes.len as i32, &mut width, &mut height, &mut channels) == 0
+        return none if stb::stbi_info_from_memory(first, bytes.len as i32, &mut width, &mut height, &mut channels) == 0
         Info { width, height, channels }
     }
 
@@ -209,8 +209,8 @@ fn decode_bytes(bytes: &[u8]) -> Image! {
     let mut width: i32 = 0
     let mut height: i32 = 0
     let mut channels: i32 = 0
-    let data = stbi_load_from_memory(first, bytes.len as i32, &mut width, &mut height, &mut channels, 4)
-    if data == null() {
+    let data = stb::stbi_load_from_memory(first, bytes.len as i32, &mut width, &mut height, &mut channels, 4)
+    if data == mem::null() {
         fail reason()
     }
     Image { width, height, channels, data }
@@ -220,8 +220,8 @@ fn load_file(path: string) -> Image! {
     let mut width: i32 = 0
     let mut height: i32 = 0
     let mut channels: i32 = 0
-    let data = stbi_load(path.c_str, &mut width, &mut height, &mut channels, 4)
-    if data == null() {
+    let data = stb::stbi_load(path.c_str, &mut width, &mut height, &mut channels, 4)
+    if data == mem::null() {
         fail "{path}: {reason()}"
     }
     Image { width, height, channels, data }
@@ -240,7 +240,7 @@ fn color_at(from: *[u8], index: usize) -> Color<Translucent> {
 }
 
 /// Why the last picture couldn't be read, as stb_image says.
-fn reason() -> string = string::from_c(stbi_failure_reason())
+fn reason() -> string = string::from_c(stb::stbi_failure_reason())
 
 /// A 2 by 2 PNG: red, green at half alpha, blue, and a clear pixel.
 fn rgba_png() -> [u8; 164] = [
