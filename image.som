@@ -791,13 +791,13 @@ fn packed(c: Color<Translucent>) -> u32 = c.rgba8()
 @test
 fn reads_a_png_with_alpha() {
     let bytes = rgba_png()
-    let picture = Image::decode(&bytes) else @fail "the png"
+    let picture = Image::decode(&bytes) else panic("the png")
     assert_eq(picture.width, 2, "width")
     assert_eq(picture.height, 2, "height")
-    let red = picture.get(0, 0) else @fail "no pixel"
-    let green = picture.get(1, 0) else @fail "no pixel"
-    let blue = picture.get(0, 1) else @fail "no pixel"
-    let clear = picture.get(1, 1) else @fail "no pixel"
+    let red = picture.get(0, 0) else panic("no pixel")
+    let green = picture.get(1, 0) else panic("no pixel")
+    let blue = picture.get(0, 1) else panic("no pixel")
+    let clear = picture.get(1, 1) else panic("no pixel")
     assert_eq(packed(red), 0xFF0000FF, "red, opaque")
     assert_eq(packed(green), 0x8000FF00, "green, half clear")
     assert_eq(packed(blue), 0xFFFF0000, "blue, opaque")
@@ -809,10 +809,10 @@ fn reads_a_png_with_alpha() {
 @test
 fn gives_its_pixels_as_colours_and_its_bytes_as_they_are() {
     let bytes = rgba_png()
-    let picture = Image::decode(&bytes) else @fail "the png"
+    let picture = Image::decode(&bytes) else panic("the png")
     let colours = picture.pixels()
     assert_eq(colours.len, 4, "a colour for each pixel")
-    let second = colours.get(1) else @fail "no second colour"
+    let second = colours.get(1) else panic("no second colour")
     assert_eq(packed(*second), 0x8000FF00, "the second, as get has it")
     let raw = picture.bytes()
     assert_eq(raw.len, 16, "four bytes a pixel")
@@ -824,8 +824,8 @@ fn gives_its_pixels_as_colours_and_its_bytes_as_they_are() {
 fn keeps_the_numbers_a_file_has() {
     // Nothing is converted: grey 200 is 200 over 255 in each channel, as a height map's 200 is.
     let bytes = grey_png()
-    let picture = Image::decode(&bytes) else @fail "the png"
-    let grey = picture.get(1, 0) else @fail "no pixel"
+    let picture = Image::decode(&bytes) else panic("the png")
+    let grey = picture.get(1, 0) else panic("no pixel")
     assert_eq((grey.r * 255.0 + 0.5) as i32, 200, "red")
     assert_eq((grey.b * 255.0 + 0.5) as i32, 200, "blue")
 }
@@ -833,10 +833,10 @@ fn keeps_the_numbers_a_file_has() {
 @test
 fn grey_is_the_same_in_every_channel() {
     let bytes = grey_png()
-    let picture = Image::decode(&bytes) else @fail "the png"
+    let picture = Image::decode(&bytes) else panic("the png")
     assert_eq(picture.channels, 1, "one channel in the file")
-    let black = picture.get(0, 0) else @fail "no pixel"
-    let grey = picture.get(1, 0) else @fail "no pixel"
+    let black = picture.get(0, 0) else panic("no pixel")
+    let grey = picture.get(1, 0) else panic("no pixel")
     assert_eq(packed(black), 0xFF000000, "black")
     assert_eq(packed(grey), 0xFFC8C8C8, "200, opaque")
 }
@@ -844,10 +844,10 @@ fn grey_is_the_same_in_every_channel() {
 @test
 fn reads_a_jpeg() {
     let bytes = solid_jpeg()
-    let picture = Image::decode(&bytes) else @fail "the jpeg"
+    let picture = Image::decode(&bytes) else panic("the jpeg")
     assert_eq(picture.width, 8, "width")
     assert_eq(picture.channels, 3, "colour in the file")
-    let pixel = picture.get(3, 3) else @fail "no pixel"
+    let pixel = picture.get(3, 3) else panic("no pixel")
     // JPEG is lossy: close to (200, 100, 50), and opaque.
     let red = (pixel.r * 255.0 + 0.5) as i32
     let green = (pixel.g * 255.0 + 0.5) as i32
@@ -864,8 +864,8 @@ fn reads_a_picture_inside_other_bytes() {
     for _ in 0..13 { buffer.push(7) }
     for byte in bytes { buffer.push(byte) }
     for _ in 0..9 { buffer.push(7) }
-    let picture = Image::decode(buffer.as_slice().slice(13..13 + bytes.len) else []) else @fail "the png inside"
-    let red = picture.get(0, 0) else @fail "no pixel"
+    let picture = Image::decode(buffer.as_slice().slice(13..13 + bytes.len) else []) else panic("the png inside")
+    let red = picture.get(0, 0) else panic("no pixel")
     assert_eq(packed(red), 0xFF0000FF, "red")
 }
 
@@ -875,10 +875,10 @@ fn reads_a_ppm() {
     let mut text: List<u8> = List::empty()
     for b in "P6\n2 1\n255\n".bytes { text.push(b) }
     for v in [255, 0, 0, 10, 20, 30] { text.push(v) }
-    let picture = Image::decode(text.as_slice()) else @fail "the ppm"
+    let picture = Image::decode(text.as_slice()) else panic("the ppm")
     assert_eq(picture.width, 2, "width")
-    let red = picture.get(0, 0) else @fail "no pixel"
-    let other = picture.get(1, 0) else @fail "no pixel"
+    let red = picture.get(0, 0) else panic("no pixel")
+    let other = picture.get(1, 0) else panic("no pixel")
     assert_eq(packed(red), 0xFF0000FF, "red")
     assert_eq(packed(other), 0xFF1E140A, "10, 20, 30")
 }
@@ -886,11 +886,11 @@ fn reads_a_ppm() {
 @test
 fn says_what_a_header_has() {
     let bytes = rgba_png()
-    let found = Image::info(&bytes) else @fail "no info"
+    let found = Image::info(&bytes) else panic("no info")
     assert_eq(found.width, 2, "width")
     assert_eq(found.height, 2, "height")
     let jpeg = solid_jpeg()
-    let again = Image::info(&jpeg) else @fail "no info"
+    let again = Image::info(&jpeg) else panic("no info")
     assert_eq(again.channels, 3, "channels")
     let nothing: [u8; 4] = [1, 2, 3, 4]
     assert_eq(Image::info(&nothing) == none, true, "not a picture")
@@ -916,16 +916,16 @@ fn fails(bytes: &[u8]) -> bool = match Image::decode(bytes) {
 fn is_made_of_colours() {
     let picture = Image::of(2, 1, &[Color::RED, Color::BLUE])
     assert_eq(picture.width, 2, "width")
-    let red = picture.get(0, 0) else @fail "no pixel"
-    let blue = picture.get(1, 0) else @fail "no pixel"
+    let red = picture.get(0, 0) else panic("no pixel")
+    let blue = picture.get(1, 0) else panic("no pixel")
     assert_eq(packed(red), 0xFF0000FF, "red")
     assert_eq(packed(blue), 0xFFFF0000, "blue")
     // Short of what its size says, the rest is clear.
     let short = Image::of(2, 2, &[Color::RED])
-    let last = short.get(1, 1) else @fail "no pixel"
+    let last = short.get(1, 1) else panic("no pixel")
     assert_eq(packed(last), 0, "clear")
     let raw = Image::from_rgba8(1, 1, &[0xFF804020])
-    let one = raw.get(0, 0) else @fail "no pixel"
+    let one = raw.get(0, 0) else panic("no pixel")
     assert_eq(packed(one), 0xFF804020, "bytes as they are")
 }
 
@@ -933,12 +933,12 @@ fn is_made_of_colours() {
 fn is_saved_as_a_png_and_read_again() {
     let picture = Image::of(2, 2, &[Color::RED, Color::GREEN, Color::BLUE, Color::WHITE])
     let dir = io::get_env("TMPDIR") else string::from("/tmp")
-    picture.save_png(roundtrip_path(&dir)) else @fail "saving"
-    let again = Image::load(roundtrip_path(&dir)) else @fail "reading it again"
+    picture.save_png(roundtrip_path(&dir)) else panic("saving")
+    let again = Image::load(roundtrip_path(&dir)) else panic("reading it again")
     c::remove(roundtrip_path(&dir).c_str)
     assert_eq(again.width, 2, "width")
-    let blue = again.get(0, 1) else @fail "no pixel"
-    let white = again.get(1, 1) else @fail "no pixel"
+    let blue = again.get(0, 1) else panic("no pixel")
+    let white = again.get(1, 1) else panic("no pixel")
     assert_eq(packed(blue), 0xFFFF0000, "blue")
     assert_eq(packed(white), 0xFFFFFFFF, "white")
     let nothing = Image::of(0, 0, &[Color::RED])
